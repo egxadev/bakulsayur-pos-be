@@ -300,7 +300,7 @@ export async function getDashboard(req: Request, res: Response) {
     }).length;
 
     res.json({
-      todayRevenue: (todayTransactions._sum.finalAmount || 0) + (todayOrders._sum.totalAmount || 0),
+      todayRevenue: Number(todayTransactions._sum.finalAmount || 0) + Number(todayOrders._sum.totalAmount || 0),
       todayTransactions: (todayTransactions._count || 0) + (todayOrders._count || 0),
       pendingOrders,
       expiringBatches,

@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../utils/prisma";
 import { loadEnv } from "../utils/env";
+import { ProductUnit } from "@prisma/client";
 
 const env = loadEnv();
 
@@ -85,7 +86,14 @@ export async function createOrder(req: Request, res: Response) {
         deliveryAddress,
         deliveryDate: deliveryDate ? new Date(deliveryDate) : null,
         notes,
-        items: { create: orderItems },
+        items: {
+          create: orderItems.map(({ productId: pid, ...rest }) => ({
+            ...rest,
+            productId: pid,
+            unit: rest.unit as ProductUnit,
+            product: { connect: { id: pid } },
+          })),
+        },
       },
       include: { items: true },
     });

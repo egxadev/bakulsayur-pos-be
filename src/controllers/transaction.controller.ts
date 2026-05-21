@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../utils/prisma";
 import { loadEnv } from "../utils/env";
+import { ProductUnit } from "@prisma/client";
 
 const env = loadEnv();
 
@@ -77,7 +78,12 @@ export async function createTransaction(req: Request, res: Response) {
           paymentStatus: paymentMethod === "CASH" ? "PAID" : "PENDING",
           notes,
           items: {
-            create: transactionItems,
+            create: transactionItems.map(({ productId: pid, ...rest }) => ({
+              ...rest,
+              productId: pid,
+              unit: rest.unit as ProductUnit,
+              product: { connect: { id: pid } },
+            })),
           },
         },
         include: { items: true },

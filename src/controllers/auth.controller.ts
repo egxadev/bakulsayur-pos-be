@@ -8,7 +8,7 @@ const env = loadEnv();
 
 function generateToken(userId: string, role: string, email: string): string {
   return jwt.sign({ userId, role, email }, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN,
+    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
   });
 }
 
